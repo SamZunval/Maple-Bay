@@ -120,6 +120,7 @@ const Header = (props) => {
         PaperProps={{sx: {backgroundColor: "primary.main", color: "black",minWidth: "250px"},
         }}
          >
+          <MenuItem onClick={() => handleMenuClick("/")}>Marketplace</MenuItem>
           <MenuItem 
           onClick={() => handleMenuClick("/Profile")}>Profile</MenuItem>
           
