@@ -27,6 +27,7 @@ import ReportPage from "../components/ReportPage";
 import VerifiedIcon from "@mui/icons-material/Verified";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
+import CampaignIcon from "@mui/icons-material/Campaign";
 
 function Product(props) {
     const { onClose, open, product,seller} = props;
@@ -332,6 +333,25 @@ function Product(props) {
                 </Button>
             </Box>
             )}
+            {String(product.status || "").toLowerCase() === "active" &&
+              isSeller && (
+                <Button
+                  variant="contained"
+                  fullWidth
+                  startIcon={<CampaignIcon />}
+                  disabled={product.featured}
+                  onClick={() =>
+                    navigate("/payment", {
+                      state: { product, purpose: "feature" },
+                    })
+                  }
+                  sx={{ mb: 3 }}
+                >
+                  {product.featured
+                    ? "Featured listing"
+                    : "Feature this listing · $9.99"}
+                </Button>
+              )}
             {product.status === "awaiting-shipment" && (
               <Typography sx={{ mb: 2 }} color="text.secondary">
                 Purchase placed. The seller has not shipped this item yet.

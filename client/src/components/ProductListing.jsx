@@ -13,11 +13,15 @@ import {
   Card,
   CardContent,
   Button,
+  IconButton,
   InputAdornment ,
   Divider,
+  useMediaQuery,
    
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
+import KeyboardArrowLeftIcon from "@mui/icons-material/KeyboardArrowLeft";
+import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
 
 import AddIcon from "@mui/icons-material/Add";
 import { useNavigate } from "react-router-dom";
@@ -40,11 +44,22 @@ const formatPrice = (price) => {
     : price;
 };
 
-const ProductListings = ({productList, loading, error, currentUserEmail, filterByUser = false, showAddButton = false,}
+const ProductListings = ({productList, loading, error, currentUserEmail, filterByUser = false, showAddButton = false, showFeaturedSection = false,}
     
 ) => {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
+  const [featuredPage, setFeaturedPage] = useState(0);
+  const hasFourColumns = useMediaQuery("(min-width: 1200px)");
+  const hasThreeColumns = useMediaQuery("(min-width: 960px)");
+  const hasTwoColumns = useMediaQuery("(min-width: 650px)");
+  const featuredPageSize = hasFourColumns
+    ? 4
+    : hasThreeColumns
+      ? 3
+      : hasTwoColumns
+        ? 2
+        : 1;
 
   const navigate = useNavigate();
   const [productopen, setProductOpen] = useState(false);
@@ -118,6 +133,23 @@ const ProductListings = ({productList, loading, error, currentUserEmail, filterB
         String(value).toLowerCase().includes(query),
     );
   });
+  const featuredProducts = visibleProducts.filter((product) => product.featured);
+  const regularProducts = visibleProducts.filter((product) => !product.featured);
+  const featuredPageCount = Math.ceil(featuredProducts.length / featuredPageSize);
+  const currentFeaturedPage = featuredPageCount
+    ? featuredPage % featuredPageCount
+    : 0;
+  const currentFeaturedProducts = featuredProducts.slice(
+    currentFeaturedPage * featuredPageSize,
+    (currentFeaturedPage + 1) * featuredPageSize,
+  );
+  const displayedProducts = showFeaturedSection
+    ? [
+        ...currentFeaturedProducts,
+        ...(regularProducts.length ? [null] : []),
+        ...regularProducts,
+      ]
+    : visibleProducts;
 
     return (
     <Box
@@ -207,13 +239,41 @@ const ProductListings = ({productList, loading, error, currentUserEmail, filterB
             </FormControl>
         </Stack>
 
-        <Typography
-        component="h2"
-        variant="h5"
-        sx={{ mb: 2, color: "#3d0f3e" }}
-        >
-        My Listings
+        <Typography component="h2" variant="h5" sx={{ mb: 2, color: "#3d0f3e" }}>
+        {showFeaturedSection ? "Featured on the Bay" : "My Listings"}
         </Typography>
+        {showFeaturedSection && featuredPageCount > 1 && (
+          <Stack direction="row" alignItems="center" justifyContent="center" sx={{ mb: 2 }}>
+            <IconButton
+              size="small"
+              aria-label="Previous featured listing"
+              onClick={() =>
+                setFeaturedPage(
+                  (currentFeaturedPage - 1 + featuredPageCount) % featuredPageCount,
+                )
+              }
+            >
+              <KeyboardArrowLeftIcon />
+            </IconButton>
+            <Typography variant="body2">
+              {currentFeaturedPage + 1} / {featuredPageCount}
+            </Typography>
+            <IconButton
+              size="small"
+              aria-label="Next featured listing"
+              onClick={() =>
+                setFeaturedPage((currentFeaturedPage + 1) % featuredPageCount)
+              }
+            >
+              <KeyboardArrowRightIcon />
+            </IconButton>
+          </Stack>
+        )}
+        {showFeaturedSection && featuredProducts.length === 0 && (
+          <Typography color="text.secondary" sx={{ mb: 2 }}>
+            Feature a listing from your profile to promote it here.
+          </Typography>
+        )}
 
         {loading && (
         <Stack alignItems="center" spacing={2} sx={{ py: 6 }}>
@@ -251,7 +311,20 @@ const ProductListings = ({productList, loading, error, currentUserEmail, filterB
             gap: 3,
             }}
         >
-            {visibleProducts.map((product, index) => {
+            {displayedProducts.map((product, index) => {
+            if (product === null) {
+              return (
+                <Typography
+                  key="all-listings"
+                  component="h3"
+                  variant="h5"
+                  sx={{ gridColumn: "1 / -1", color: "#3d0f3e" }}
+                >
+                  All listings
+                </Typography>
+              );
+            }
+
             const title =
                 valueFor(product, [
                 "title",
@@ -316,6 +389,7 @@ const ProductListings = ({productList, loading, error, currentUserEmail, filterB
                 sx={{ overflow: "hidden",
                     cursor: "pointer",
                     transition: "transform 0.2s, box-shadow 0.2s",
+                    border: product.featured ? "2px solid #d5a840" : undefined,
                     "&:hover": {
                         transform: "translateY(-4px)",
                         boxShadow: 6,
