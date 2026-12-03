@@ -16,10 +16,7 @@ import ChatPage from "./pages/ChatPage.jsx";
 import Purchase from "./pages/Purchase.jsx";
 import AdminPage from "./pages/AdminPage.jsx";
 import Payment from "./pages/Payment.jsx";
-
-
-
-
+import EditProduct from "./pages/EditProductPage.jsx";
 
 import { Navigate } from "react-router-dom";
 import "./App.css";
@@ -100,6 +97,7 @@ const theme = createTheme({
         <Route path="/payment" element={<ProtectedRoute> <Payment /> </ProtectedRoute>} />
         <Route path="/chat" element={<ProtectedRoute> <ChatPage /> </ProtectedRoute> } />
         <Route path="/add-product" element={<ProtectedRoute><AddProduct /></ProtectedRoute>} />
+        <Route path="/edit-product" element={<ProtectedRoute><EditProduct /></ProtectedRoute>} />
         <Route path="/Dashboard" element={<ProtectedRoute> <AdminPage /> </ProtectedRoute> } />
 
       </Routes>

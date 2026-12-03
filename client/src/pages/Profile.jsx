@@ -41,7 +41,7 @@ import { IconButton, InputAdornment } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
-import duycky from "../assets/Ducky.png";
+import logo from "../assets/logo.png";
 import ProductListings from "../components/ProductListing";
 import ReviewPage from "../components/ReviewPage";
 
@@ -559,8 +559,8 @@ const Profile = () => {
             component="img"
             src={
               isPublicProfile
-                ? displayedUser?.profileImage || duycky
-                : image || duycky
+                ? displayedUser?.profileImage || logo
+                : image || logo
             }
             alt="Company Logo"
             sx={{

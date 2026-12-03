@@ -25,6 +25,8 @@ import { users } from "../util/api";
 import FlagIcon from "@mui/icons-material/Flag";
 import ReportPage from "../components/ReportPage";
 import VerifiedIcon from "@mui/icons-material/Verified";
+import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
+import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 
 function Product(props) {
     const { onClose, open, product,seller} = props;
@@ -36,6 +38,7 @@ function Product(props) {
   const [reportopen, setReportOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const [selectedImage, setSelectedImage] = useState(0);
 
   const [purchasing, setPurchasing] = useState(false);
   const [error, setError] = useState("");
@@ -94,6 +97,21 @@ function Product(props) {
     });
   };
 
+  const productImages = product.imageUrls?.length > 0 ? product.imageUrls: product.imageUrl ? [product.imageUrl] : [];
+
+  const handlePreviousImage = () => {
+      setSelectedImage((prev) =>
+          prev === 0 ? productImages.length - 1 : prev - 1
+      );
+  };
+
+  const handleNextImage = () => {
+      setSelectedImage((prev) =>
+          prev === productImages.length - 1 ? 0 : prev + 1
+      );
+  };
+
+
   return (
     <Dialog fullWidth maxWidth="1500" onClose={handleClose} open={open} closeAfterTransition disableRestoreFocus={true} slotProps={{
     backdrop: {
@@ -119,22 +137,64 @@ function Product(props) {
             sx={{
               height: { xs: "350px", sm: "450px", md: "600px" },
               display: "flex",
+              position: "relative",
               alignItems: "center",
               justifyContent: "center",
               overflow: "hidden",
-              //backgroundColor: "#f5f5f5",
             }}
           >
-            <Box
-              component="img"
-              src={product.imageUrl}
-              alt={product.title || product.name || "Product"}
-              sx={{
-                width: "100%",
-                height: "100%",
-                objectFit: "contain",
-              }}
-            />
+          {productImages.length > 0 ? (
+              <>
+                  {productImages.length > 1 && (
+                      <IconButton
+                          onClick={handlePreviousImage}
+                          sx={{
+                              position: "absolute",
+                              left: 10,
+                              zIndex: 1,
+                              backgroundColor: "rgba(255, 255, 255, 0.7)",
+                              "&:hover": {
+                                  backgroundColor: "rgba(255, 255, 255, 0.9)",
+                              },
+                          }}
+                      >
+                          <ArrowBackIosNewIcon />
+                      </IconButton>
+                  )}
+
+                  <Box
+                      component="img"
+                      src={productImages[selectedImage]}
+                      alt={product.title || product.name || "Product"}
+                      sx={{
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "contain",
+                      }}
+                  />
+
+                  {productImages.length > 1 && (
+                      <IconButton
+                          onClick={handleNextImage}
+                          sx={{
+                              position: "absolute",
+                              right: 10,
+                              zIndex: 1,
+                              backgroundColor: "rgba(255, 255, 255, 0.7)",
+                              "&:hover": {
+                                  backgroundColor: "rgba(255, 255, 255, 0.9)",
+                              },
+                          }}
+                      >
+                          <ArrowForwardIosIcon />
+                      </IconButton>
+                  )}
+              </>
+          ) : (
+              <Typography color="text.secondary">
+                  No image available
+              </Typography>
+          )}
           </Paper>
         </Grid>
 
@@ -253,7 +313,25 @@ function Product(props) {
                     View Profile
                   </Button>
                 </Box>
-              )}
+              )
+            }
+            {isSeller && (
+              <Box sx={{ mb: 2 }}>
+                <Typography color="text.secondary" sx={{ mb: 1 }}>
+                    This is your product listing.
+                </Typography>
+
+                <Button
+                    variant="outlined"
+                    fullWidth
+                    onClick={() => navigate("/edit-product", {
+                        state: { product }
+                    })}
+                >
+                    Edit Images
+                </Button>
+            </Box>
+            )}
             {product.status === "awaiting-shipment" && (
               <Typography sx={{ mb: 2 }} color="text.secondary">
                 Purchase placed. The seller has not shipped this item yet.

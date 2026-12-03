@@ -260,12 +260,14 @@ const ProductListings = ({productList, loading, error, currentUserEmail, filterB
                 "product_name",
                 ]) || `Tech item ${index + 1}`;
 
-            const image = valueFor(product, [
-                "imageurl",
-                "image_url",
-                "image",
-                "photo",
-            ]);
+            const image = product.imageUrls?.length > 0
+                ? product.imageUrls[0]
+                : valueFor(product, [
+                    "imageurl",
+                    "image_url",
+                    "image",
+                    "photo",
+                ]);
 
             const price = valueFor(product, ["price"]);
 

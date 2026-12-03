@@ -33,7 +33,7 @@ const AddProduct = () => {
         currency: "CAD",
         city: "",
         province: "",
-        imageUrl: "",
+        imageUrls: [],
         quantityAvailable: "",
         status: "active",
     });
@@ -72,9 +72,9 @@ const AddProduct = () => {
     };
 
     const handleImageChange = (event) => {
-        const file = event.target.files[0];
+        const files = Array.from(event.target.files);
 
-        if (file) {
+        files.forEach((file) => {
             const reader = new FileReader();
 
             reader.readAsDataURL(file);
@@ -82,14 +82,14 @@ const AddProduct = () => {
             reader.onload = () => {
                 setProduct((previousProduct) => ({
                     ...previousProduct,
-                    imageUrl: reader.result,
+                    imageUrls: [...previousProduct.imageUrls, reader.result],
                 }));
             };
 
             reader.onerror = (error) => {
                 console.error("Error reading file: ", error);
             };
-        }
+        });
     };
 
     const handleSubmit = async () => {
@@ -111,6 +111,13 @@ const AddProduct = () => {
         } catch (err) {
             console.error("Registration error:", err);
         }
+    };
+
+    const handleRemoveImage = (index) => {
+        setProduct((previousProduct) => ({
+            ...previousProduct,
+            imageUrls: previousProduct.imageUrls.filter((_, i) => i !== index),
+        }));
     };
 
     return (
@@ -142,22 +149,30 @@ const AddProduct = () => {
                             mb: 1,
                         }}
                     >
-                        <Avatar
-                            src={product.imageUrl || undefined}
-                            variant="rounded"
-                            sx={{
-                                width: 180,
-                                height: 140,
-                                mb: 2,
-                                bgcolor: "#f0f0f0",
-                                color: "black",
-                                border: "1px dashed #999",
-                            }}
-                        >
-                            {!product.imageUrl && (
-                                <AddIcon sx={{ fontSize: 50 }} />
-                            )}
-                        </Avatar>
+                          <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap", justifyContent: "center" }}>
+                            {product.imageUrls.map((image, index) => (
+                                <Box key={index} sx={{ position: "relative" }}>
+                                    <Avatar
+                                        src={image}
+                                        variant="rounded"
+                                        sx={{
+                                            width: 140,
+                                            height: 120,
+                                            bgcolor: "#f0f0f0",
+                                            border: "1px dashed #999",
+                                        }}
+                                    />
+
+                                    <Button
+                                        color="error"
+                                        size="small"
+                                        onClick={() => handleRemoveImage(index)}
+                                    >
+                                        Remove
+                                    </Button>
+                                </Box>
+                            ))}
+                        </Box>
 
                         <Button variant="outlined" component="label">
                             Add Product Image

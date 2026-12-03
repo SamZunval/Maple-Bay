@@ -17,7 +17,7 @@ import VisibilityOff from "@mui/icons-material/VisibilityOff";
 
 import * as api from "../util/api"
 
-import logo from "../assets/Ducky.png";
+import logo from "../assets/logo.png";
 import { useNavigate } from 'react-router-dom'; 
 
 const Login = (props) => {
