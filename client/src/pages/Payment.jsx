@@ -34,17 +34,22 @@ const Payment = () => {
 
     const location = useLocation();
     const product = location.state?.product;
+    const isFeaturePromotion = location.state?.purpose === "feature";
     const userInfo = JSON.parse(sessionStorage.getItem("userInfo") || "null");
+    const isFeatureSeller =
+        Boolean(userInfo?.email) &&
+        String(product?.sellerEmail || product?.user || "").trim().toLowerCase() ===
+            String(userInfo.email).trim().toLowerCase();
     const navigate = useNavigate();
 
     const [showCvv, setShowCvv] = useState(false);
     
-    const productName = product.title
-    const productPrice = product.price;
-    const quantity = product.quantity || 1; 
+    const productName = product?.title || "";
+    const productPrice = product?.price || 0;
+    const quantity = product?.quantity || 1;
 
     // Calculate totals
-    const subtotal = productPrice * quantity;
+    const subtotal = isFeaturePromotion ? 9.99 : productPrice * quantity;
     const hst = subtotal * 0.13;
     const total = subtotal + hst;
 
@@ -74,11 +79,13 @@ const Payment = () => {
         //setPurchasing(true);
 
         try {
-            const updatedProduct = {
-                ...product,
-                status: "awaiting-shipment",
-                buyerEmail: userInfo.email,
-            };
+            const updatedProduct = isFeaturePromotion
+                ? { ...product, featured: true }
+                : {
+                    ...product,
+                    status: "awaiting-shipment",
+                    buyerEmail: userInfo.email,
+                };
 
             const response = await products.updateProduct(updatedProduct);
 
@@ -93,6 +100,16 @@ const Payment = () => {
             //setPurchasing(false);
         }
     };
+
+    if (
+        !product ||
+        (isFeaturePromotion &&
+            (!isFeatureSeller ||
+                String(product.status || "").toLowerCase() !== "active" ||
+                product.featured))
+    ) {
+        return <Navigate to="/" replace />;
+    }
 
 
     return (
@@ -306,7 +323,7 @@ const Payment = () => {
                 >
 
                     <Typography variant="h5" fontWeight="bold" mb={3}>
-                        Order Summary
+                        {isFeaturePromotion ? "Promotion summary" : "Order Summary"}
                     </Typography>
 
                     {/* PRODUCT */}
@@ -336,7 +353,9 @@ const Payment = () => {
                             </Typography>
 
                             <Typography  variant="body2" sx={{ color: "#bdbdc7" }}>
-                                Quantity: {quantity}
+                                {isFeaturePromotion
+                                    ? "Featured placement"
+                                    : `Quantity: ${quantity}`}
                             </Typography>
                         </Box>
                     </Box>
@@ -351,7 +370,7 @@ const Payment = () => {
                         }}
                     >
                         <Typography sx={{ color: "#ccccd3" }}>
-                            Subtotal
+                            {isFeaturePromotion ? "Promotion fee" : "Subtotal"}
                         </Typography>
 
                         <Typography>
@@ -387,7 +406,9 @@ const Payment = () => {
                         </Typography>
                     </Box>
                     <Typography variant="caption" sx={{ color: "#bdbdc7", textAlign: "center", mb: 2 }}>
-                        By placing your order, you agree to eBay's User Agreement and acknowledge the Privacy Notice. 
+                        {isFeaturePromotion
+                            ? "Your listing will appear in the featured section on the Maple Bay homepage."
+                            : "By placing your order, you agree to Maple Bay's User Agreement and acknowledge the Privacy Notice."}
                     </Typography>
 
                     <Button

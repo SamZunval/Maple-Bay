@@ -59,6 +59,7 @@ const Home = () => {
         currentUserEmail={userInfo?.email}
         loading={loading}
         error={error}
+        showFeaturedSection
       />
     </Box>
   );
