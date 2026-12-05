@@ -123,8 +123,6 @@ const Header = (props) => {
           <MenuItem onClick={() => handleMenuClick("/")}>Marketplace</MenuItem>
           <MenuItem 
           onClick={() => handleMenuClick("/Profile")}>Profile</MenuItem>
-          
-          <MenuItem onClick={() => handleMenuClick("/Payment")}>Payment</MenuItem>
 
           {adminOnly() &&
             <MenuItem onClick={() => handleMenuClick("/Dashboard")}>Management Dashboard</MenuItem>
