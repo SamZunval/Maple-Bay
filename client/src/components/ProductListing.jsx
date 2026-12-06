@@ -17,7 +17,7 @@ import {
   InputAdornment ,
   Divider,
   useMediaQuery,
-   
+
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import KeyboardArrowLeftIcon from "@mui/icons-material/KeyboardArrowLeft";
@@ -320,7 +320,7 @@ const ProductListings = ({productList, loading, error, currentUserEmail, filterB
                   variant="h5"
                   sx={{ gridColumn: "1 / -1", color: "#3d0f3e" }}
                 >
-                  All listings
+                  Listings
                 </Typography>
               );
             }
@@ -366,13 +366,6 @@ const ProductListings = ({productList, loading, error, currentUserEmail, filterB
                 <Card
                 key={id || `${title}-${index}`}
                 onClick={async() =>{ 
-                    /*console.log("Product clicked:", product);
-                    console.log("Product name:", valueFor(product, [
-                        "title",
-                        "name",
-                        "productname",
-                        "product_name",
-                    ]));*/
                     if(!productopen){
                         if(sessionStorage.getItem("userInfo")){
                             setSelectedProduct(product);
@@ -394,6 +387,7 @@ const ProductListings = ({productList, loading, error, currentUserEmail, filterB
                         transform: "translateY(-4px)",
                         boxShadow: 6,
                     },
+                    borderRadius: '16px',
                     p: 2
                  }}
                 >
@@ -409,17 +403,18 @@ const ProductListings = ({productList, loading, error, currentUserEmail, filterB
                         height: 260, //ajust the height as needed
                         objectFit: "cover",
                         bgcolor: "grey.100",
+                        borderRadius: '16px',
                     }}
                     />
                 )}
 
                 {/* THE STACK */}
-                <CardContent sx={{ p: 2 }}>
+                <CardContent sx={{ p: 2, borderRadius: '16px',}}>
                     <Stack
                     direction="column"
                     justifyContent="space-between"
                     alignItems="center"
-                    spacing={1}
+                    spacing={0}
                     >
                     <Typography
                         component="h3"
@@ -438,14 +433,9 @@ const ProductListings = ({productList, loading, error, currentUserEmail, filterB
                         {title}
                     </Typography>
 
-                    {(categoryName ||  condition) && (
+                    {(condition) && (
                         <div>
-                    <Typography
-                        variant="body2"
-                        color="text.secondary"
-                    >
-                        {categoryName}
-                    </Typography>
+                    
                     <Typography
                         variant="body2"
                         color="text.secondary"
@@ -455,48 +445,21 @@ const ProductListings = ({productList, loading, error, currentUserEmail, filterB
                     </div>
                     )}
 
-                    {price !== undefined && (
+                    {price !== undefined && (                        
                         <Typography
-                        sx={{ fontWeight: 700, whiteSpace: "nowrap", justifyContent: "center" }}
+                        sx={{ fontWeight: 700, whiteSpace: "nowrap", justifyContent: "center",mt:1 }}
                         >
                         {formatPrice(price)}
                         </Typography>
                     )}
-                    </Stack>
-
-                    
-
-                    {/* {description && (
-                    <Typography
-                        color="text.secondary"
-                        variant="body2"
-                        sx={{
-                            mt: 1.5,
-                            display: "-webkit-box",
-                            WebkitBoxOrient: "vertical",
-                            WebkitLineClamp: 2,
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                        }}
-                    >
-                        {description}
-                    </Typography>
-                    )} */}
-                    {listingType &&
-                    <Typography
-                        variant="body2"
-                        color="text.secondary"
-                        sx={{ mt: 2 }}
-                    >
-                        {listingType === "peer-to-peer" ?
-                            "Pick up from seller" : "Shipping to buyer"}
-                    </Typography>
-                    }
-                    {(seller || location) && (
-                    <Typography variant="body2">
-                        {[seller, location].filter(Boolean).join(" · ")}
+                    {(listingType || location) && (
+                    <Typography variant="body2"
+                        color="text.secondary">
+                        {[listingType === "peer-to-peer" ?
+                            "Pick up from " : "Shipping from ", location].filter(Boolean).join(" ")}
                     </Typography>
                     )}
+                    </Stack>                    
                 </CardContent>
                 </Card>
             );
