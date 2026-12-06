@@ -5,13 +5,18 @@ import {
     CardContent,
     TextField,
     Button,
-    Alert
+    CircularProgress,
+    Alert,
+    Typography,
+    Grid,
+    Stack
 } from "@mui/material";
 import * as api from "../util/api";
 
 const ChatList = (props) => {
 
     const [matches, setMatches] = useState([]);
+    const [loaded, setLoaded] = useState(false);
 
     useEffect(() => {
         const loadMatches = async () => {
@@ -20,6 +25,7 @@ const ChatList = (props) => {
             setMatches(result);
         }
         loadMatches();
+        setLoaded(true);
     }, []);
 
     const getRoomName = (name,fancyRoomName,object) => {
@@ -46,10 +52,18 @@ const ChatList = (props) => {
     }
     
     return (<>
-        <Paper elevation={4} sx={{ marginTop: "0.5em" }}>
+        <Paper elevation={4} sx={{ marginTop: "0.5em"}}>
             <CardHeader title="Product Messages" />
-        </Paper>
-        <>
+            {!loaded && (
+            <CardContent alignItems="center" spacing={2} sx={{ py: 6 }}>
+                <CircularProgress />
+                <Typography color="text.secondary">
+                    Loading conversations…
+                </Typography>
+            </CardContent>
+            )}
+        
+            
             {matches == null && 
                 <Paper elevation={4} sx={{ marginTop: "0.5em" }}>
                     <CardHeader title={"You have no ongoing conversations"}  />
@@ -62,8 +76,9 @@ const ChatList = (props) => {
                     </CardContent>
                 </Paper>
             }
+            <Grid container spacing={2} padding={2}>
             {matches != null && matches.map(function(object,i){
- 	           return <Paper key={i} elevation={4} sx={{ marginTop: "0.5em" }}>
+ 	           return <Grid size={6}><Paper key={i} elevation={4} sx={{ marginTop: "0.5em" }}>
                 <CardHeader title={object.roomName}  />
                 <CardContent>
                 <Button object={object}fullWidth variant="contained"
@@ -73,8 +88,10 @@ const ChatList = (props) => {
                 </Button>
             </CardContent>
         </Paper>
+        </Grid>
 	         })}
-        </>
+             </Grid>
+        </Paper>
     </>);
 };
 

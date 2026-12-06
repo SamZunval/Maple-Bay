@@ -553,7 +553,7 @@ const getUserChatRooms = async (user) => {
       context,
       DATABASE_NAME,
       CHATGROUP_COLLECTION,
-      { $or: [{ buyer: user }, { seller: user }] },
+      { $or: [{ buyer: user }, { seller: user }], banned: { $exists: false } },
       {},
     );
     for (var room of roomNames) {
@@ -917,6 +917,13 @@ const banUser = async (user_id) => {
       DATABASE_NAME,
       PRODUCT_COLLECTION,
       { sellerEmail: user_id },
+      { $set: { banned: true }},
+    );
+    await db.updateDocuments(
+      context,
+      DATABASE_NAME,
+      CHATGROUP_COLLECTION,
+      { $or: [{ buyer: user_id }, { seller: user_id }] },
       { $set: { banned: true }},
     );
   } catch (e) {
