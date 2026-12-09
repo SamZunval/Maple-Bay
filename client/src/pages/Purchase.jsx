@@ -154,8 +154,8 @@ const Purchase = () => {
           >
             <Box
               component="img"
-              src={product.imageUrl}
-              alt={product.title || product.name || "Product"}
+              src={product.imageUrls[0]}   
+             alt={product.title || product.name || "Product"}
               sx={{
                 width: "100%",
                 height: "100%",

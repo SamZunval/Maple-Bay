@@ -852,10 +852,10 @@ const Profile = () => {
                     },
                   }}
                 >
-                  {valueFor(product, ["imageurl", "image_url"]) && (
+                  {valueFor(product, ["imageUrls"])?.[0] && (
                     <Box
                       component="img"
-                      src={valueFor(product, ["imageurl", "image_url"])}
+                      src={valueFor(product, ["imageUrls"])?.[0] || valueFor(product, ["image_url"])}
                       alt={valueFor(product, ["title"]) || "Transaction item"}
                       sx={{
                         display: "block",
