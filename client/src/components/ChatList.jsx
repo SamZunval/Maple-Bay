@@ -26,6 +26,7 @@ const ChatList = (props) => {
         }
         loadMatches();
         setLoaded(true);
+        console.log(matches)
     }, []);
 
     const getRoomName = (name,fancyRoomName,object) => {
@@ -64,8 +65,8 @@ const ChatList = (props) => {
             )}
         
             
-            {matches == null && 
-                <Paper elevation={4} sx={{ marginTop: "0.5em" }}>
+            {(matches === null || matches.length == 0) && 
+                <Paper elevation={5} sx={{ marginTop: "0.5em",marginLeft: "0.5em", marginRight: "0.5em" }}>
                     <CardHeader title={"You have no ongoing conversations"}  />
                     <CardContent>
                         <Button fullWidth variant="contained"
